@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enigma</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  background:#050505;
+  color:#fff;
+  font-family:'Segoe UI',sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+  padding:20px;
+}
+
+#box{
+  max-width:400px;
+  width:100%;
+  text-align:center;
+}
+
+h1{margin-bottom:20px}
+
+p{
+  margin-bottom:20px;
+  opacity:.8;
+}
+
+input{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:none;
+  margin-bottom:15px;
+  background:#111;
+  color:#fff;
+}
+
+button{
+  padding:12px 20px;
+  border:none;
+  border-radius:20px;
+  background:#fff;
+  color:#000;
+  cursor:pointer;
+}
+
+.hidden{display:none}
+
+#error{
+  color:#ff4d6d;
+  margin-top:10px;
+}
+
+#binary{
+  font-size:12px;
+  word-break:break-all;
+  background:#111;
+  padding:10px;
+  border-radius:10px;
+  margin-top:10px;
+  max-height:120px;
+  overflow:auto;
+}
+</style>
+
+</head>
+<body>
+
+<div id="box">
+  <h1 id="title">Enigma 1</h1>
+  <p id="question">Eu não fico bem o dia se eu não acordar com o meu...?</p>
+
+  <input id="answer" placeholder="Digite aqui">
+  <button onclick="check()">Responder</button>
+
+  <div id="error"></div>
+
+  <div id="binaryBox" class="hidden">
+    <p>Decifre isso:</p>
+    <div id="binary"></div>
+    <p style="margin-top:10px;opacity:.6">
+      Dica: cada grupo representa uma letra (ASCII)
+    </p>
+  </div>
+</div>
+
+<script>
+let step = 1;
+
+// 🔥 LINK ATUALIZADO AQUI
+const link = "https://magenta-halva-1086bd.netlify.app/";
+
+function toBinary(str){
+  return str.split('').map(c =>
+    c.charCodeAt(0).toString(2).padStart(8,'0')
+  ).join(' ');
+}
+
+document.getElementById('binary').innerText = toBinary(link);
+
+function normalize(str){
+  return str.toLowerCase().trim();
+}
+
+function check(){
+  const input = normalize(document.getElementById('answer').value);
+  const error = document.getElementById('error');
+
+  if(step === 1){
+    if(input.includes('bom dia')){
+      step = 2;
+      nextQuestion();
+    } else {
+      error.innerText = 'Hmm... tenta de novo';
+    }
+  }
+
+  else if(step === 2){
+    if(input === '02/08' || input === '2/8'){
+      step = 3;
+      nextQuestion();
+    } else {
+      error.innerText = 'Data errada...';
+    }
+  }
+}
+
+function nextQuestion(){
+  const title = document.getElementById('title');
+  const question = document.getElementById('question');
+  const input = document.getElementById('answer');
+  const error = document.getElementById('error');
+
+  error.innerText = '';
+  input.value = '';
+
+  if(step === 2){
+    title.innerText = 'Enigma 2';
+    question.innerText = 'Meu aniversário é dia:';
+  }
+
+  if(step === 3){
+    title.innerText = 'Último Enigma';
+    question.innerText = 'Agora prove que você consegue ir até o final.';
+    input.style.display = 'none';
+    document.querySelector('button').style.display = 'none';
+    document.getElementById('binaryBox').classList.remove('hidden');
+  }
+}
+</script>
+
+</body>
+</html>
